@@ -5,6 +5,8 @@ import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import escapeRegex from '../utils/escapeRegex.js';
 import Sprint from '../models/Sprint.js';
+import { notify } from '../services/notificationService.js';
+import { emitToProject } from '../sockets/index.js';
 
 const USER_FIELDS = 'name email avatarColor jobTitle';
 const EDITABLE = ['title', 'description', 'status', 'priority', 'assignee', 'labels', 'storyPoints', 'startDate', 'dueDate', 'parent', 'sprint'];
@@ -96,6 +98,23 @@ const checkSprint = async (project, sprintId) => {
   if (sprint.status === 'completed') throw new ApiError(400, 'Completed sprints cannot receive issues');
 };
 
+const STATUS_LABELS = { todo: 'To Do', in_progress: 'In Progress', in_review: 'In Review', done: 'Done' };
+
+// Sends notifications and a live refresh to the project after an issue changed.
+const announce = async (req, issue, changes) => {
+  const { user: actor, project } = req;
+  for (const c of changes) {
+    if (c.field === 'assignee' && issue.assignee) {
+      await notify({ users: [issue.assignee], actor, type: 'assigned', issue, project, message: `${actor.name} assigned ${issue.key} to you` });
+    }
+    if (c.field === 'status') {
+      await notify({ users: [issue.assignee, issue.reporter], actor, type: 'status', issue, project, message: `${actor.name} moved ${issue.key} to ${STATUS_LABELS[c.to] || c.to}` });
+    }
+  }
+  emitToProject(project._id, 'issue:changed', { actorId: String(actor._id), issueId: String(issue._id) });
+};
+
+
 // Creates an issue with the next key number of the project (member or admin only).
 export const createIssue = asyncHandler(async (req, res) => {
   const { title, description, type = 'task', status = 'todo', priority = 'medium', labels, storyPoints, startDate, dueDate } = req.body;
@@ -126,6 +145,7 @@ export const createIssue = asyncHandler(async (req, res) => {
     startDate: blank(startDate) ? new Date(startDate) : undefined,
     dueDate: blank(dueDate) ? new Date(dueDate) : undefined,
   });
+   await announce(req, issue, assignee ? [{ field: 'assignee' }] : []);
 
   await issue.populate(DETAIL_POPULATE);
   res.status(201).json({ issue });
@@ -203,9 +223,10 @@ export const updateIssue = asyncHandler(async (req, res) => {
     issue[field] = value;
   }
 
-  if (changes.length) {
+    if (changes.length) {
     issue.history.push(...changes);
     await issue.save();
+    await announce(req, issue, changes);
   }
 
   await issue.populate(DETAIL_POPULATE);
@@ -223,13 +244,17 @@ export const deleteIssue = asyncHandler(async (req, res) => {
   else await Issue.deleteMany({ parent: issue._id });
 
   await issue.deleteOne();
+  emitToProject(req.project._id, 'issue:changed', { actorId: String(req.user._id), issueId: String(issue._id) });
   res.json({ message: 'Issue deleted' });
 });
+
 
 // Adds a comment to an issue.
 export const addComment = asyncHandler(async (req, res) => {
   req.issue.comments.push({ author: req.user._id, body: req.body.body });
   await req.issue.save();
+  await notify({ users: [req.issue.assignee, req.issue.reporter], actor: req.user, type: 'comment', issue: req.issue, project: req.project, message: `${req.user.name} commented on ${req.issue.key}` });
+  emitToProject(req.project._id, 'issue:changed', { actorId: String(req.user._id), issueId: String(req.issue._id) });
   await req.issue.populate(DETAIL_POPULATE);
   res.status(201).json({ issue: req.issue });
 });

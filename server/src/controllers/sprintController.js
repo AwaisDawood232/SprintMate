@@ -4,6 +4,7 @@ import Project from '../models/Project.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { computeBurndown } from '../services/sprintService.js';
+import { emitToProject } from '../sockets/index.js';
 
 // Adds up the story points of a list of issues (epics are not counted).
 const points = (issues) => issues.filter((i) => i.type !== 'epic').reduce((sum, i) => sum + (i.storyPoints || 0), 0);
@@ -67,6 +68,7 @@ export const startSprint = asyncHandler(async (req, res) => {
   sprint.startedAt = new Date();
 
   await sprint.save();
+  emitToProject(sprint.project, 'issue:changed', { actorId: String(req.user._id) });
   res.json({ sprint });
 });
 
@@ -92,6 +94,7 @@ export const completeSprint = asyncHandler(async (req, res) => {
   await sprint.save();
 
   await Issue.updateMany({ _id: { $in: open.map((i) => i._id) } }, { sprint: target ? target._id : null });
+  emitToProject(sprint.project, 'issue:changed', { actorId: String(req.user._id) });
   res.json({ sprint, movedIssues: open.length });
 });
 

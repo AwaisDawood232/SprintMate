@@ -313,8 +313,8 @@ export default function Landing() {
             ["Issues and board", true],
             ["Reports", true],
             ['Sprints and backlog', true],
-            ["Real-time notifications", false],
-            ["Advanced search", false],
+            ["Real-time notifications", true],
+            ["Advanced search", true],
             ["Deployment", false],
           ].map(([name, done]) => (
             <div

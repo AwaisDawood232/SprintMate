@@ -21,11 +21,13 @@ import MyIssues from '../pages/MyIssues';
 import IssueDetail from '../pages/IssueDetail';
 import ComingSoon from '../pages/ComingSoon';
 import ProjectBacklog from '../pages/ProjectBacklog';
+import Filters from '../pages/Filters';
 
 // Pages that will be built in later phases: [path, title, phase].
 const upcoming = [
   ['teams', 'Teams', 7],
-  ['filters', 'Filters', 6], ['dashboards', 'Dashboards', 6],
+  ['dashboards', 'Dashboards', 7],
+
 ];
 
 // Redirects already logged-in users away from the public auth pages.
@@ -64,6 +66,7 @@ export default function AppRoutes() {
           <Route path="/reports" element={<ProjectPicker title="Reports" suffix="reports" />} />
           <Route path="/issues" element={<MyIssues />} />
           <Route path="/issues/:issueId" element={<IssueDetail />} />
+          <Route path="/filters" element={<Filters />} />
 
           {upcoming.map(([path, title, phase]) => (
             <Route key={path} path={`/${path}`} element={<ComingSoon title={title} phase={phase} />} />

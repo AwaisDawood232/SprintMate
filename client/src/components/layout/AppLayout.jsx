@@ -5,9 +5,12 @@ import { fetchProjects } from '../../features/projectSlice';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import CreateIssueModal from '../issues/CreateIssueModal';
+import useRealtime from '../../hooks/useRealtime';
 
 // Main app shell: top bar + sidebar + page content + the global Create issue popup.
 export default function AppLayout() {
+  
+  useRealtime();
   const dispatch = useDispatch();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showCreate, setShowCreate] = useState(false);

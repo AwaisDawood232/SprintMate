@@ -5,6 +5,8 @@ import asyncHandler from '../utils/asyncHandler.js';
 import escapeRegex from '../utils/escapeRegex.js';
 import Issue from '../models/Issue.js';
 import Sprint from '../models/Sprint.js';
+import { notify } from '../services/notificationService.js';
+import { joinProject, leaveProject } from '../sockets/index.js';
 
 const USER_FIELDS = 'name email avatarColor jobTitle';
 const POPULATE = [{ path: 'lead', select: USER_FIELDS }, { path: 'members.user', select: USER_FIELDS }];
@@ -47,6 +49,7 @@ export const createProject = asyncHandler(async (req, res) => {
     createdBy: req.user._id,
     members: [{ user: req.user._id, role: 'admin' }],
   });
+  joinProject(req.user._id, project._id);
   await respond(res, project, req.user, 201);
 });
 
@@ -118,6 +121,8 @@ export const addMember = asyncHandler(async (req, res) => {
 
   project.members.push({ user: userId, role });
   await project.save();
+  joinProject(userId, project._id);
+  await notify({ users: [userId], actor: req.user, type: 'member_added', project, message: `${req.user.name} added you to ${project.name}` });
   await respond(res, project, req.user);
 });
 
@@ -150,6 +155,7 @@ export const removeMember = asyncHandler(async (req, res) => {
   if (member.role === 'admin' && adminCount(project) <= 1) throw new ApiError(400, 'A project needs at least one admin');
 
   project.members = project.members.filter((m) => !sameId(m.user, userId));
+  leaveProject(userId, project._id);leaveProject(userId, project._id);
   if (sameId(project.lead, userId)) project.lead = project.members.find((m) => m.role === 'admin')?.user;
 
   await project.save();
