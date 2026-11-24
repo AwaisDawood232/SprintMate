@@ -14,7 +14,7 @@ export default function Modal({ title, onClose, children, width = 'max-w-lg' }) 
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 sm:p-4" onMouseDown={onClose}>
       <div
         onMouseDown={(e) => e.stopPropagation()}
-        className={`w-full ${width} max-h-[92vh] overflow-y-auto rounded-t-xl sm:rounded-xl bg-surface text-fg border border-line shadow-2xl`}
+        className={`animate-pop w-full ${width} max-h-[92vh] overflow-y-auto rounded-t-xl sm:rounded-xl bg-surface text-fg border border-line shadow-2xl`}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <h2 className="text-lg font-semibold">{title}</h2>

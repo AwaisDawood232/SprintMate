@@ -8,6 +8,7 @@ import userRoutes from './routes/userRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import projectRoutes from './routes/projectRoutes.js';
 import issueRoutes from './routes/issueRoutes.js';
+import sprintRoutes from './routes/sprintRoutes.js';
 
 const app = express();
 
@@ -29,7 +30,7 @@ app.use('/api/auth', authRoutes);   // Register, login, profile
 app.use('/api/users', userRoutes);  // User search and admin tools
 app.use('/api/projects', projectRoutes);  // Projects, members, stars
 app.use('/api/issues', issueRoutes);      // Issues, comments, my work
-
+app.use('/api/sprints', sprintRoutes);    // Sprint start, complete, burndown
 
 
 app.use(notFound);

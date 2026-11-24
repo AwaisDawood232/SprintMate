@@ -4,9 +4,10 @@ import User from '../models/User.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import escapeRegex from '../utils/escapeRegex.js';
+import Sprint from '../models/Sprint.js';
 
 const USER_FIELDS = 'name email avatarColor jobTitle';
-const EDITABLE = ['title', 'description', 'status', 'priority', 'assignee', 'labels', 'storyPoints', 'startDate', 'dueDate', 'parent'];
+const EDITABLE = ['title', 'description', 'status', 'priority', 'assignee', 'labels', 'storyPoints', 'startDate', 'dueDate', 'parent', 'sprint'];
 
 // Everything the detail page needs: people, parent issue, comment authors and history users.
 const DETAIL_POPULATE = [
@@ -55,7 +56,9 @@ const display = async (field, value) => {
   if (value == null || value === '' || field === 'description') return '';
   if (field === 'assignee') return (await User.findById(value).select('name'))?.name || '';
   if (field === 'parent') return (await Issue.findById(value).select('key'))?.key || '';
+  if (field === 'sprint') return (await Sprint.findById(value).select('name'))?.name || '';
   if (Array.isArray(value)) return value.join(', ');
+  
   return keyOf(value);
 };
 
@@ -85,11 +88,21 @@ const checkParent = async (project, type, parentId) => {
   }
 };
 
+// Makes sure the sprint belongs to the project and is not already completed.
+const checkSprint = async (project, sprintId) => {
+  if (!sprintId) return;
+  const sprint = await Sprint.findById(sprintId).select('project status');
+  if (!sprint || !sameId(sprint.project, project._id)) throw new ApiError(400, 'Sprint not found in this project');
+  if (sprint.status === 'completed') throw new ApiError(400, 'Completed sprints cannot receive issues');
+};
+
 // Creates an issue with the next key number of the project (member or admin only).
 export const createIssue = asyncHandler(async (req, res) => {
   const { title, description, type = 'task', status = 'todo', priority = 'medium', labels, storyPoints, startDate, dueDate } = req.body;
   const assignee = blank(req.body.assignee);
   const parent = blank(req.body.parent);
+  const sprint = type === 'epic' ? null : blank(req.body.sprint);
+  await checkSprint(req.project, sprint);
 
   await checkParent(req.project, type, parent);
   checkAssignee(req.project, assignee);
@@ -107,6 +120,7 @@ export const createIssue = asyncHandler(async (req, res) => {
     assignee: assignee || undefined,
     reporter: req.user._id,
     parent: parent || undefined,
+    sprint: sprint || undefined,
     labels: cleanLabels(labels),
     storyPoints: blank(storyPoints) === null ? undefined : Number(storyPoints),
     startDate: blank(startDate) ? new Date(startDate) : undefined,
@@ -177,6 +191,10 @@ export const updateIssue = asyncHandler(async (req, res) => {
 
   if ('parent' in patch) await checkParent(req.project, issue.type, patch.parent);
   if (patch.assignee) checkAssignee(req.project, patch.assignee);
+  if ('sprint' in patch) {
+    if (issue.type === 'epic' && patch.sprint) throw new ApiError(400, 'An epic cannot be added to a sprint');
+    await checkSprint(req.project, patch.sprint);
+  }
 
   const changes = [];
   for (const [field, value] of Object.entries(patch)) {

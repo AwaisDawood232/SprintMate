@@ -5,7 +5,7 @@ export default function ProjectIcon({ project, size = 32 }) {
   return (
     <span
       className="inline-flex items-center justify-center rounded-md text-white font-bold shrink-0"
-      style={{ width: size, height: size, background: projectColor(project?.key), fontSize: size / 2.8 }}
+      style={{ width: size, height: size, background: `linear-gradient(135deg, ${projectColor(project?.key)}, ${projectColor(project?.key)}99)`, }}
     >
       {project?.key?.slice(0, 2)}
     </span>

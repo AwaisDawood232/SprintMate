@@ -44,6 +44,7 @@ const issueSchema = new mongoose.Schema(
     parent: { type: ObjectId, ref: 'Issue' }, // Epic for stories/tasks/bugs, or the parent of a subtask
     comments: [commentSchema],
     history: [historySchema],
+    sprint: { type: ObjectId, ref: 'Sprint', index: true }, // Empty means the issue is in the backlog
   },
   { timestamps: true }
 );
@@ -51,6 +52,7 @@ const issueSchema = new mongoose.Schema(
 issueSchema.index({ project: 1, number: 1 }, { unique: true });
 issueSchema.index({ assignee: 1 });
 issueSchema.index({ parent: 1 });
+
 
 // Hides internal fields whenever an issue is converted to JSON.
 issueSchema.set('toJSON', {

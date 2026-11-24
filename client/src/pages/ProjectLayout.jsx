@@ -6,13 +6,16 @@ import { getProjectApi } from '../api/projectApi';
 import { getError } from '../api/authApi';
 import { toggleStar } from '../features/projectSlice';
 import ProjectIcon from '../components/projects/ProjectIcon';
+import { LayoutDashboard, ListTodo, Layers, FolderKanban, BarChart3, Settings } from 'lucide-react';
+
 
 const tabs = [
-  { to: '', label: 'Summary', end: true },
-  { to: 'issues', label: 'Issues' },
-  { to: 'backlog', label: 'Backlog' },
-  { to: 'board', label: 'Board' },
-  { to: 'settings', label: 'Settings' },
+  { to: '', label: 'Summary', end: true, icon: LayoutDashboard },
+  { to: 'issues', label: 'Issues', icon: ListTodo },
+  { to: 'backlog', label: 'Backlog', icon: Layers },
+  { to: 'board', label: 'Board', icon: FolderKanban },
+  { to: 'reports', label: 'Reports', icon: BarChart3 },
+  { to: 'settings', label: 'Settings', icon: Settings },
 ];
 
 // Wrapper for every project page: loads the project and shows the header with tabs.
@@ -66,15 +69,15 @@ export default function ProjectLayout() {
 
       <nav className="flex gap-1 border-b border-line overflow-x-auto">
         {tabs.map((t) => (
-          <NavLink
+                    <NavLink
             key={t.label}
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px ${isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-fg'}`
+              `flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-sm font-medium border-b-2 -mb-px transition ${isActive ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-fg'}`
             }
           >
-            {t.label}
+            <t.icon size={16} /> {t.label}
           </NavLink>
         ))}
       </nav>

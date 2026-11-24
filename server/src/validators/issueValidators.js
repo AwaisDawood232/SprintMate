@@ -10,6 +10,7 @@ const shared = [
   body('priority').optional().isIn(ISSUE_PRIORITIES).withMessage('Invalid priority'),
   optionalId('assignee'),
   optionalId('parent'),
+  optionalId('sprint'),
   body('labels').optional().isArray({ max: 10 }).withMessage('Up to 10 labels are allowed'),
   body('labels.*').isString().trim().isLength({ max: 30 }).withMessage('A label can be up to 30 characters'),
   body('storyPoints').optional({ values: 'falsy' }).isFloat({ min: 0, max: 1000 }).withMessage('Story points must be 0-1000'),

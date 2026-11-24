@@ -2,6 +2,7 @@ import Project from '../models/Project.js';
 import Issue from '../models/Issue.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import Sprint from '../models/Sprint.js';
 
 // Works out the user's role in a project (global admins count as project admins).
 const getRole = (project, user) => {
@@ -32,6 +33,16 @@ export const loadIssue = asyncHandler(async (req, res, next) => {
   req.issue = issue;
   next();
 });
+
+// Loads the sprint from :sprintId, then its project and the user's role, and attaches them to req.
+export const loadSprint = asyncHandler(async (req, res, next) => {
+  const sprint = await Sprint.findById(req.params.sprintId);
+  if (!sprint) throw new ApiError(404, 'Sprint not found');
+  attachProject(req, await Project.findById(sprint.project));
+  req.sprint = sprint;
+  next();
+});
+
 
 // Allows the request only when the user's project role is in the given list.
 export const requireProjectRole = (...roles) => (req, res, next) => {

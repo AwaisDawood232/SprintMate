@@ -6,6 +6,7 @@ import { toggleStar } from '../features/projectSlice';
 import ProjectIcon from '../components/projects/ProjectIcon';
 import CreateProjectModal from '../components/projects/CreateProjectModal';
 import Avatar from '../components/common/Avatar';
+import Skeleton from '../components/common/Skeleton';
 
 // Projects page: search, star and open projects, or create a new one.
 export default function Projects() {
@@ -43,7 +44,7 @@ export default function Projects() {
       </div>
 
       {loading && !loaded ? (
-        <p className="text-muted text-sm">Loading projects...</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">{[1, 2, 3].map((n) => <Skeleton key={n} className="h-36" />)}</div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-line bg-surface py-14 px-4 text-center">
           <div className="mx-auto mb-4 h-14 w-14 rounded-xl bg-brand/15 text-brand flex items-center justify-center"><Briefcase size={28} /></div>
@@ -52,8 +53,8 @@ export default function Projects() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((p) => (
-            <Link key={p._id} to={`/projects/${p._id}`} className="rounded-lg border border-line bg-surface p-4 hover:bg-surface-2 transition flex flex-col gap-3">
+          {filtered.map((p, idx) => (
+              <Link key={p._id} to={`/projects/${p._id}`} style={{ animationDelay: `${idx * 60}ms` }} className="animate-fade-up rounded-lg border border-line bg-surface p-4 hover:bg-surface-2 hover:-translate-y-0.5 hover:shadow-lg transition flex flex-col gap-3">
               <div className="flex items-start gap-3">
                 <ProjectIcon project={p} size={40} />
                 <div className="min-w-0 flex-1">

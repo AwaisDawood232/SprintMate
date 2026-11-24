@@ -7,3 +7,6 @@ export const ISSUE_STATUSES = ['todo', 'in_progress', 'in_review', 'done'];
 // Allowed priorities from most to least urgent.
 export const ISSUE_PRIORITIES = ['highest', 'high', 'medium', 'low', 'lowest'];
 
+// Allowed sprint states: planned (not started), active (running), completed (finished).
+export const SPRINT_STATUSES = ['planned', 'active', 'completed'];
+

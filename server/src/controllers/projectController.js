@@ -4,6 +4,7 @@ import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import escapeRegex from '../utils/escapeRegex.js';
 import Issue from '../models/Issue.js';
+import Sprint from '../models/Sprint.js';
 
 const USER_FIELDS = 'name email avatarColor jobTitle';
 const POPULATE = [{ path: 'lead', select: USER_FIELDS }, { path: 'members.user', select: USER_FIELDS }];
@@ -84,9 +85,11 @@ export const updateProject = asyncHandler(async (req, res) => {
   await respond(res, project, req.user);
 });
 
-// Deletes the project and all of its issues (project admin only).
+
+// Deletes the project with its issues and sprints (project admin only).
 export const deleteProject = asyncHandler(async (req, res) => {
   await Issue.deleteMany({ project: req.project._id });
+  await Sprint.deleteMany({ project: req.project._id });
   await req.project.deleteOne();
   res.json({ message: 'Project deleted' });
 });

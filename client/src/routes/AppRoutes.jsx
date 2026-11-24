@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import ProtectedRoute from './ProtectedRoute';
 import AppLayout from '../components/layout/AppLayout';
+import Landing from '../pages/Landing';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import VerifyEmail from '../pages/VerifyEmail';
@@ -12,16 +13,19 @@ import Projects from '../pages/Projects';
 import ProjectLayout from '../pages/ProjectLayout';
 import ProjectSummary from '../pages/ProjectSummary';
 import ProjectIssues from '../pages/ProjectIssues';
+import ProjectBoard from '../pages/ProjectBoard';
+import ProjectReports from '../pages/ProjectReports';
 import ProjectSettings from '../pages/ProjectSettings';
+import ProjectPicker from '../pages/ProjectPicker';
 import MyIssues from '../pages/MyIssues';
 import IssueDetail from '../pages/IssueDetail';
 import ComingSoon from '../pages/ComingSoon';
+import ProjectBacklog from '../pages/ProjectBacklog';
 
 // Pages that will be built in later phases: [path, title, phase].
 const upcoming = [
   ['teams', 'Teams', 7],
-  ['board', 'Boards', 4], ['backlog', 'Backlog', 5],
-  ['filters', 'Filters', 6], ['dashboards', 'Dashboards', 6], ['reports', 'Reports', 6],
+  ['filters', 'Filters', 6], ['dashboards', 'Dashboards', 6],
 ];
 
 // Redirects already logged-in users away from the public auth pages.
@@ -34,6 +38,7 @@ function GuestOnly({ children }) {
 export default function AppRoutes() {
   return (
     <Routes>
+      <Route path="/welcome" element={<Landing />} />
       <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
       <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
       <Route path="/verify-email" element={<GuestOnly><VerifyEmail /></GuestOnly>} />
@@ -48,11 +53,15 @@ export default function AppRoutes() {
           <Route path="/projects/:projectId" element={<ProjectLayout />}>
             <Route index element={<ProjectSummary />} />
             <Route path="issues" element={<ProjectIssues />} />
-            <Route path="backlog" element={<ComingSoon title="Backlog" phase={5} />} />
-            <Route path="board" element={<ComingSoon title="Board" phase={4} />} />
+            <Route path="backlog" element={<ProjectBacklog />} />
+            <Route path="board" element={<ProjectBoard />} />
+            <Route path="reports" element={<ProjectReports />} />
             <Route path="settings" element={<ProjectSettings />} />
           </Route>
 
+          <Route path="/board" element={<ProjectPicker title="Boards" suffix="board" />} />
+          <Route path="/backlog" element={<ProjectPicker title="Backlog" suffix="backlog" />} />
+          <Route path="/reports" element={<ProjectPicker title="Reports" suffix="reports" />} />
           <Route path="/issues" element={<MyIssues />} />
           <Route path="/issues/:issueId" element={<IssueDetail />} />
 

@@ -22,6 +22,7 @@ const projectSchema = new mongoose.Schema(
     members: [memberSchema],
     starredBy: [{ type: ObjectId, ref: 'User' }],
     issueCounter: { type: Number, default: 0 }, // Used in Phase 3 to number issues like SPR-1
+    sprintCounter: { type: Number, default: 0 }, // Used to name sprints like SPR Sprint 1
   },
   { timestamps: true }
 );

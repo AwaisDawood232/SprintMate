@@ -6,6 +6,8 @@ import { protect } from '../middleware/auth.js';
 import { loadProject, requireProjectRole } from '../middleware/projectAccess.js';
 import * as issue from '../controllers/issueController.js';
 import * as issueRules from '../validators/issueValidators.js';
+import * as sprint from '../controllers/sprintController.js';
+import * as sprintRules from '../validators/sprintValidators.js';
 
 const router = Router();
 router.use(protect);
@@ -25,6 +27,10 @@ router.delete('/:id/members/:userId', loadProject, project.removeMember);
 
 router.get('/:id/issues', loadProject, issue.listIssues);
 router.post('/:id/issues', loadProject, requireProjectRole('admin', 'member'), issueRules.createIssueRules, validate, issue.createIssue);
+
+router.get('/:id/sprints', loadProject, sprint.listSprints);
+router.post('/:id/sprints', loadProject, requireProjectRole('admin', 'member'), sprintRules.createSprintRules, validate, sprint.createSprint);
+
 
 export default router;
 
