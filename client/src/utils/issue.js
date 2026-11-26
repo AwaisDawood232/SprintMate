@@ -28,3 +28,15 @@ export const PRIORITY_META = {
   lowest: { label: 'Lowest', color: '#388bff' },
 };
 
+
+// Readable names for issue fields shown in history and activity text.
+export const FIELD_LABELS = { storyPoints: 'story points', dueDate: 'due date', startDate: 'start date', parent: 'epic/parent' };
+
+// Turns a stored history value into readable text.
+export const prettyValue = (field, value) => {
+  if (!value) return 'None';
+  if (field === 'status') return STATUS_META[value]?.label || value;
+  if (field === 'priority') return PRIORITY_META[value]?.label || value;
+  return value;
+};
+

@@ -77,7 +77,7 @@ export default function Filters() {
   };
 
   // Loads a saved filter or an example into the box and runs it.
-  const useQuery = (text) => {
+  const applyQuery = (text) => {
     setQuery(text);
     setParams({ q: text }, { replace: true });
     run(text);
@@ -151,7 +151,7 @@ export default function Filters() {
 
         <div className="flex flex-wrap gap-2">
           {EXAMPLES.map(([label, text]) => (
-            <button type="button" key={label} onClick={() => useQuery(text)} title={text} className="rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-brand hover:text-brand transition">
+            <button type="button" key={label} onClick={() => applyQuery(text)} title={text} className="rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-brand hover:text-brand transition">
               {label}
             </button>
           ))}
@@ -216,7 +216,7 @@ export default function Filters() {
             <ul className="space-y-1">
               {saved.map((f) => (
                 <li key={f._id} className="group flex items-center gap-1">
-                  <button onClick={() => useQuery(f.query)} className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left hover:bg-surface-2">
+                  <button onClick={() => applyQuery(f.query)} className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left hover:bg-surface-2">
                     <span className="block text-sm font-medium truncate">{f.name}</span>
                     <span className="block text-[11px] font-mono text-muted truncate">{f.query}</span>
                   </button>
@@ -230,5 +230,8 @@ export default function Filters() {
     </div>
   );
 }
+
+
+
 
 

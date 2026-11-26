@@ -10,3 +10,9 @@ export const ISSUE_PRIORITIES = ['highest', 'high', 'medium', 'low', 'lowest'];
 // Allowed sprint states: planned (not started), active (running), completed (finished).
 export const SPRINT_STATUSES = ['planned', 'active', 'completed'];
 
+// Widget types that can be placed on a dashboard.
+export const WIDGET_TYPES = ['assigned', 'status', 'sprint', 'burndown', 'filter', 'activity'];
+
+
+
+

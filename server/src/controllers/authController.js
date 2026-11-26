@@ -160,11 +160,12 @@ export const getMe = asyncHandler(async (req, res) => {
   res.json({ user: req.user });
 });
 
-// Updates the logged-in user's name and job title.
+// Updates the logged-in user's name, job title and email notification setting.
 export const updateProfile = asyncHandler(async (req, res) => {
-  const { name, jobTitle } = req.body;
-  if (name) req.user.name = name;
-  if (jobTitle !== undefined) req.user.jobTitle = jobTitle;
+  const { name, jobTitle, emailNotifications } = req.body;
+  if (typeof name === 'string' && name.trim()) req.user.name = name.trim();
+  if (typeof jobTitle === 'string') req.user.jobTitle = jobTitle;
+  if (typeof emailNotifications === 'boolean') req.user.emailNotifications = emailNotifications;
   await req.user.save();
   res.json({ user: req.user });
 });

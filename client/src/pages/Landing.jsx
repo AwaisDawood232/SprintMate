@@ -25,6 +25,7 @@ const FEATURES = [
     title: "Kanban boards",
     text: "Drag issues between To Do, In Progress, In Review and Done. Changes save instantly.",
   },
+    { icon: BarChart3, title: 'Custom dashboards', text: 'Build your own dashboards with sprint, burndown, filter and activity widgets.' },
   {
     icon: Layers,
     title: "Epics, stories, tasks, bugs",

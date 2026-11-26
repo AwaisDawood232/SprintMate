@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Menu, Plus, Info, Sun, Moon, LogOut } from 'lucide-react';
+import { Menu, Plus, Info, Sun, Moon, LogOut, UserCog } from 'lucide-react';
 import { logoutUser } from '../../features/authSlice';
 import useTheme from '../../hooks/useTheme';
 import Avatar from '../common/Avatar';
 import Logo from '../common/Logo';
 import GlobalSearch from './GlobalSearch';
 import NotificationBell from './NotificationBell';
+import { Link } from 'react-router-dom';
 
 const iconBtn = 'p-2 rounded-md text-muted hover:bg-surface-2 hover:text-fg';
 
@@ -56,6 +57,13 @@ export default function Navbar({ onMenuClick, onCreate }) {
                 </div>
               </div>
               <div className="border-t border-line my-1" />
+               <Link
+                to="/profile"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-fg hover:bg-surface-2"
+              >
+                <UserCog size={16} /> Profile and settings
+              </Link>
               <button
                 onClick={() => dispatch(logoutUser())}
                 className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-sm text-fg hover:bg-surface-2"

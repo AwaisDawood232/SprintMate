@@ -24,3 +24,10 @@ export const forgotPasswordApi = (email) => api.post('/auth/forgot-password', { 
 // Sets a new password using the token from the reset email.
 export const resetPasswordApi = (token, password) => api.post(`/auth/reset-password/${token}`, { password });
 
+// Saves the user's name, job title or email notification setting.
+export const updateProfileApi = (data) => api.put('/auth/profile', data);
+
+// Changes the logged-in user's password.
+export const changePasswordApi = (data) => api.put('/auth/password', data);
+
+

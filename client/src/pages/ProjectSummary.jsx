@@ -6,6 +6,7 @@ import { TypeIcon } from '../components/issues/IssueBadges';
 import { format } from 'date-fns';
 import { Users, Shield, KeyRound, CalendarDays } from 'lucide-react';
 import Avatar from '../components/common/Avatar';
+import ActivityFeed from '../components/activity/ActivityFeed';
 
 // One small statistic card.
 function Stat({ icon: Icon, label, value }) {
@@ -101,6 +102,11 @@ export default function ProjectSummary() {
       </div>
 
       <IssueOverview projectId={project._id} />
+
+      <section className="rounded-lg border border-line bg-surface p-4">
+        <h2 className="font-semibold mb-3">Recent activity</h2>
+        <ActivityFeed projectId={project._id} />
+      </section>
     </div>
   );
 }

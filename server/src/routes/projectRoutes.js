@@ -8,6 +8,7 @@ import * as issue from '../controllers/issueController.js';
 import * as issueRules from '../validators/issueValidators.js';
 import * as sprint from '../controllers/sprintController.js';
 import * as sprintRules from '../validators/sprintValidators.js';
+import { projectActivity } from '../controllers/activityController.js';
 
 const router = Router();
 router.use(protect);
@@ -31,6 +32,7 @@ router.post('/:id/issues', loadProject, requireProjectRole('admin', 'member'), i
 router.get('/:id/sprints', loadProject, sprint.listSprints);
 router.post('/:id/sprints', loadProject, requireProjectRole('admin', 'member'), sprintRules.createSprintRules, validate, sprint.createSprint);
 
+router.get('/:id/activity', loadProject, projectActivity);
 
 export default router;
 

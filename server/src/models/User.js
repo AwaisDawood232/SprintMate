@@ -11,7 +11,8 @@ const userSchema = new mongoose.Schema(
     authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
     isVerified: { type: Boolean, default: false },
     avatarColor: { type: String, default: '#2563eb' },
-    jobTitle: { type: String, default: '', trim: true },
+    jobTitle: { type: String, default: '', trim: true, maxlength: 80 },
+    emailNotifications: { type: Boolean, default: true }, // Send emails for assignments and comments
     verifyCodeHash: { type: String, select: false },
     verifyCodeExpires: { type: Date, select: false },
     resetTokenHash: { type: String, select: false },

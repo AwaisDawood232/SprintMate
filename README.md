@@ -1,16 +1,60 @@
-# React + Vite
+# SprintMate
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Jira-style project management tool built with the MERN stack: projects, roles, epics/stories/tasks/bugs/subtasks,
+Kanban board, backlog and sprints, burndown and velocity reports, JQL-style filters, dashboards, real-time
+notifications (Socket.io), email notifications and Google login.
 
-Currently, two official plugins are available:
+## Folder structure
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```
+SprintMate/
+├── package.json              Build and start scripts used by the host
+├── server/                   Node + Express + MongoDB API
+│   ├── test/                 Automated tests (node --test)
+│   └── src/
+│       ├── server.js         Entry: connect DB, start HTTP + sockets
+│       ├── app.js            Express app, middleware, routes, serves client build
+│       ├── seedTeam.js       Demo data script
+│       ├── config/           DB connection, constants
+│       ├── models/           Mongoose schemas
+│       ├── controllers/      Request handlers
+│       ├── routes/           Endpoints per resource
+│       ├── middleware/       Auth, project roles, validation, errors
+│       ├── services/         Query parser, issue queries, notifications, sprint maths
+│       ├── sockets/          Socket.io rooms and events
+│       ├── validators/       express-validator rules
+│       └── utils/            Tokens, email, helpers
+└── client/                   React + Vite + Tailwind
+    └── src/
+        ├── api/              Axios calls and socket
+        ├── components/       common, layout, auth, board, issues, sprints, charts, dashboard
+        ├── features/         Redux slices
+        ├── hooks/            useTheme, useRealtime, useLoader
+        ├── pages/            One file per screen
+        ├── routes/           Route table and guards
+        ├── store/            Redux store
+        └── utils/            Helpers
+```
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Install Node 20+, Git, and create a free MongoDB Atlas cluster.
+2. `server/.env` (see `server/.env.example`): PORT, NODE_ENV, MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, CLIENT_URL,
+   GOOGLE_CLIENT_ID, and either BREVO_API_KEY or EMAIL_* for email. Without email settings, codes are printed in the terminal.
+3. `client/.env`: `VITE_GOOGLE_CLIENT_ID=...`
+4. Two terminals: `cd server && npm install && npm run dev` and `cd client && npm install && npm run dev`.
+5. Open http://localhost:5173. The first verified user becomes the global admin.
+6. Optional demo data: `cd server && npm run seed:team`.
 
-## Expanding the ESLint configuration
+## Roles
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Global: `admin`, `user`.
+- Per project: `admin` (everything), `member` (create, edit, comment), `viewer` (read only).
+
+## Tests
+
+`cd server && npm test`
+
+## Deploy
+
+One Render web service: Build `npm run build`, Start `npm start`. Express serves `client/dist`.

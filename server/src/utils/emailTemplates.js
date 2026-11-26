@@ -35,3 +35,22 @@ export const resetEmail = (name, link) => ({
 });
 
 
+
+// Builds the email sent for an assignment, comment or project invitation.
+export const notificationEmail = (name, message, link) => ({
+  subject: message,
+  text: `Hi ${name}, ${message}. Open it here: ${link}`,
+  html: layout(
+    'New activity in SprintMate',
+    `<p>Hi ${escapeHtml(name)},</p>
+     <p>${escapeHtml(message)}</p>
+     <p><a href="${link}" style="background:#1868db;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block">Open in SprintMate</a></p>
+     <p style="font-size:12px;color:#6b778c">You can turn these emails off on your Profile page.</p>`
+  ),
+});
+
+
+
+
+
+

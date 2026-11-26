@@ -9,26 +9,23 @@ import VerifyEmail from '../pages/VerifyEmail';
 import ForgotPassword from '../pages/ForgotPassword';
 import ResetPassword from '../pages/ResetPassword';
 import Dashboard from '../pages/Dashboard';
+import Dashboards from '../pages/Dashboards';
 import Projects from '../pages/Projects';
 import ProjectLayout from '../pages/ProjectLayout';
 import ProjectSummary from '../pages/ProjectSummary';
 import ProjectIssues from '../pages/ProjectIssues';
+import ProjectBacklog from '../pages/ProjectBacklog';
 import ProjectBoard from '../pages/ProjectBoard';
 import ProjectReports from '../pages/ProjectReports';
 import ProjectSettings from '../pages/ProjectSettings';
 import ProjectPicker from '../pages/ProjectPicker';
 import MyIssues from '../pages/MyIssues';
 import IssueDetail from '../pages/IssueDetail';
-import ComingSoon from '../pages/ComingSoon';
-import ProjectBacklog from '../pages/ProjectBacklog';
 import Filters from '../pages/Filters';
+import Teams from '../pages/Teams';
+import Profile from '../pages/Profile';
+import NotFound from '../pages/NotFound';
 
-// Pages that will be built in later phases: [path, title, phase].
-const upcoming = [
-  ['teams', 'Teams', 7],
-  ['dashboards', 'Dashboards', 7],
-
-];
 
 // Redirects already logged-in users away from the public auth pages.
 function GuestOnly({ children }) {
@@ -67,15 +64,14 @@ export default function AppRoutes() {
           <Route path="/issues" element={<MyIssues />} />
           <Route path="/issues/:issueId" element={<IssueDetail />} />
           <Route path="/filters" element={<Filters />} />
-
-          {upcoming.map(([path, title, phase]) => (
-            <Route key={path} path={`/${path}`} element={<ComingSoon title={title} phase={phase} />} />
-          ))}
+          <Route path="/dashboards" element={<Dashboards />} />
+          <Route path="/teams" element={<Teams />} />
+          <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
+            <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
-
